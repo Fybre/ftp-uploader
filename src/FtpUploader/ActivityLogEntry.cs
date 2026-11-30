@@ -1,6 +1,6 @@
 using System.Text.Json;
 
-namespace FolderRelay;
+namespace FtpUploader;
 
 public sealed record ActivityLogEntry(DateTimeOffset? Time, string Level, string Profile, string Message)
 {

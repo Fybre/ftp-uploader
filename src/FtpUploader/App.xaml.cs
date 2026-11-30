@@ -5,7 +5,7 @@ using System.Windows;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 
-namespace FolderRelay;
+namespace FtpUploader;
 
 public partial class App : Application
 {
@@ -22,12 +22,12 @@ public partial class App : Application
                 Shutdown();
             }
             catch (System.ComponentModel.Win32Exception error) when (error.NativeErrorCode == 1223) { Shutdown(); }
-            catch (Exception error) { MessageBox.Show(error.Message, "FolderRelay", MessageBoxButton.OK, MessageBoxImage.Error); Shutdown(1); }
+            catch (Exception error) { MessageBox.Show(error.Message, ProductIdentity.DisplayName, MessageBoxButton.OK, MessageBoxImage.Error); Shutdown(1); }
             return;
         }
         var index = Array.IndexOf(e.Args, "--data");
         var directory = index >= 0 && index + 1 < e.Args.Length ? e.Args[index + 1]
-            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData), "FolderRelay");
+            : ProductIdentity.DefaultDataDirectory;
         var store = new ConfigStore(directory);
         var log = new ActivityLog(store.DirectoryPath);
         try
@@ -35,7 +35,7 @@ public partial class App : Application
             if (e.Args.Contains("--service") || e.Args.Contains("--run"))
             {
                 using var host = Host.CreateDefaultBuilder(e.Args)
-                    .UseWindowsService(o => o.ServiceName = "FolderRelay")
+                    .UseWindowsService(o => o.ServiceName = ProductIdentity.RegisteredServiceName)
                     .ConfigureServices(services => services.AddHostedService(_ => new EngineWorker(store, log))).Build();
                 await host.RunAsync(); Shutdown();
             }
@@ -46,7 +46,7 @@ public partial class App : Application
         }
         catch (Exception error)
         {
-            if (!e.Args.Contains("--service")) MessageBox.Show(error.Message, "FolderRelay", MessageBoxButton.OK, MessageBoxImage.Error);
+            if (!e.Args.Contains("--service")) MessageBox.Show(error.Message, ProductIdentity.DisplayName, MessageBoxButton.OK, MessageBoxImage.Error);
             else log.Write("Error", "Engine startup failed. Check configuration and data directory permissions.", persistent: true);
             Shutdown(1);
         }

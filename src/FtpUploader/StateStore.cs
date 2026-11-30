@@ -1,7 +1,7 @@
 using Microsoft.Data.Sqlite;
 using System.IO;
 
-namespace FolderRelay;
+namespace FtpUploader;
 
 public sealed record Job(string Id, string ProfileId, string Source, string Relative, string Signature,
     string Status, string Destination, string Hash, string CleanupTarget, int Attempts);

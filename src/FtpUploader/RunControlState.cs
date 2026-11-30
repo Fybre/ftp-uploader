@@ -1,6 +1,6 @@
 using System.ServiceProcess;
 
-namespace FolderRelay;
+namespace FtpUploader;
 
 public sealed record RunControlState(bool RunStandalone, bool StopStandalone, bool StartService, bool StopService)
 {

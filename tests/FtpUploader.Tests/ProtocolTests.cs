@@ -1,4 +1,4 @@
-using FolderRelay;
+using FtpUploader;
 using System.IO;
 using System.Text.Json;
 

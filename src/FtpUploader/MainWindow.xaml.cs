@@ -9,7 +9,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Threading;
 
-namespace FolderRelay;
+namespace FtpUploader;
 
 public partial class MainWindow : Window
 {
@@ -42,12 +42,12 @@ public partial class MainWindow : Window
     void Guard(Action action)
     {
         try { action(); }
-        catch (Exception e) { MessageBox.Show(this, e.Message, "FolderRelay", MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception e) { MessageBox.Show(this, e.Message, ProductIdentity.DisplayName, MessageBoxButton.OK, MessageBoxImage.Error); }
     }
     async Task GuardAsync(Func<Task> action)
     {
         try { await action(); }
-        catch (Exception e) { MessageBox.Show(this, e.Message, "FolderRelay", MessageBoxButton.OK, MessageBoxImage.Error); }
+        catch (Exception e) { MessageBox.Show(this, e.Message, ProductIdentity.DisplayName, MessageBoxButton.OK, MessageBoxImage.Error); }
     }
     void LoadConfiguration()
     {
@@ -221,7 +221,7 @@ public partial class MainWindow : Window
             if (start) { ReadForms(); if (!await EnsureEnabledHostKeys()) return; Save(); }
             await Task.Run(() =>
             {
-                using var controller = new ServiceController("FolderRelay");
+                using var controller = new ServiceController(ProductIdentity.RegisteredServiceName);
                 if (start) { controller.Start(); controller.WaitForStatus(ServiceControllerStatus.Running, TimeSpan.FromSeconds(30)); }
                 else { controller.Stop(); controller.WaitForStatus(ServiceControllerStatus.Stopped, TimeSpan.FromSeconds(90)); }
             });
@@ -232,7 +232,7 @@ public partial class MainWindow : Window
     {
         ServiceControllerStatus? serviceStatus = null;
         var canStopService = false;
-        try { using var c = new ServiceController("FolderRelay"); serviceStatus = c.Status; canStopService = c.CanStop; }
+        try { using var c = new ServiceController(ProductIdentity.RegisteredServiceName); serviceStatus = c.Status; canStopService = c.CanStop; }
         catch { serviceStatus = null; }
         var standaloneRunning = running is { IsCompleted: false };
         bool engineInUse;
@@ -256,7 +256,7 @@ public partial class MainWindow : Window
         if (!await EnsureHostKey(c)) return;
         try { await Task.Run(() => { using var remote = new WinScpRemote(c); }); }
         catch (Exception error) { throw new InvalidOperationException(TransferEngine.SafeError(error, c)); }
-        MessageBox.Show(this, "Connection successful.", "FolderRelay");
+        MessageBox.Show(this, "Connection successful.", ProductIdentity.DisplayName);
     });
     async void TestFoldersClick(object sender, RoutedEventArgs e) => await GuardAsync(async () =>
     {
@@ -269,13 +269,13 @@ public partial class MainWindow : Window
             if (p.Direction == Direction.Upload) { using var files = Directory.EnumerateFiles(p.LocalFolder).GetEnumerator(); files.MoveNext(); }
             else
             {
-                var probe = Path.Combine(p.LocalFolder, Guid.NewGuid() + ".folderrelay-part");
+                var probe = Path.Combine(p.LocalFolder, Guid.NewGuid() + ".ftp-uploader-part");
                 try { File.WriteAllText(probe, "access test"); } finally { File.Delete(probe); }
             }
             try { using var remote = new WinScpRemote(c); _ = remote.List(p.RemoteFolder, false).Take(1).ToArray(); }
             catch (Exception error) { throw new InvalidOperationException(TransferEngine.SafeError(error, c)); }
         });
-        MessageBox.Show(this, "Folder access succeeded under the current Windows user. The service account must have its own access.", "FolderRelay");
+        MessageBox.Show(this, "Folder access succeeded under the current Windows user. The service account must have its own access.", ProductIdentity.DisplayName);
     });
     async Task<bool> EnsureEnabledHostKeys()
     {
@@ -322,7 +322,7 @@ public partial class MainWindow : Window
         var count = state.ClearUploadProfile(profile);
         log.Write("Information", $"Operator cleared {count} transfer records for upload profile {profile.Id}.", profile.Name);
         RefreshHistory();
-        MessageBox.Show(this, $"Cleared {count} records. Start the engine to rediscover the profile's source files.", "FolderRelay");
+        MessageBox.Show(this, $"Cleared {count} records. Start the engine to rediscover the profile's source files.", ProductIdentity.DisplayName);
     });
     void AbandonClick(object sender, RoutedEventArgs e) => Guard(() =>
     {

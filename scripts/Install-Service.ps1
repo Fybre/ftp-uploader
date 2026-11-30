@@ -2,18 +2,22 @@
 [CmdletBinding()]
 param(
     [Parameter(Mandatory)][string]$ApplicationDirectory,
-    [string]$DataDirectory = (Join-Path $env:ProgramData 'FolderRelay'),
+    [string]$DataDirectory,
     [PSCredential]$ServiceCredential
 )
 $ErrorActionPreference = 'Stop'
+if (!$DataDirectory) {
+    $legacyData = Join-Path $env:ProgramData 'FolderRelay'
+    $DataDirectory = if ((Test-Path -LiteralPath (Join-Path $legacyData 'configuration.json')) -or (Test-Path -LiteralPath (Join-Path $legacyData 'state.db'))) { $legacyData } else { Join-Path $env:ProgramData 'ftp-uploader' }
+}
 $applicationPath = (Resolve-Path -LiteralPath $ApplicationDirectory).Path
 $dataPath = [IO.Path]::GetFullPath($DataDirectory)
-$executablePath = Join-Path $applicationPath 'FolderRelay.exe'
+$executablePath = Join-Path $applicationPath 'ftp-uploader.exe'
 if (!(Test-Path -LiteralPath $executablePath -PathType Leaf) -or !(Test-Path -LiteralPath (Join-Path $applicationPath 'WinSCP.exe'))) {
-    throw 'Select a published application directory containing FolderRelay.exe and WinSCP.exe.'
+    throw 'Select a published application directory containing ftp-uploader.exe and WinSCP.exe.'
 }
 if ($executablePath.Contains('"') -or $dataPath.Contains('"')) { throw 'Paths cannot contain quotes.' }
-if (Get-Service -Name FolderRelay -ErrorAction SilentlyContinue) { throw 'FolderRelay is already installed. Stop and uninstall the service before replacing it. Data is preserved.' }
+if ((Get-Service -Name ftp-uploader -ErrorAction SilentlyContinue) -or (Get-Service -Name FolderRelay -ErrorAction SilentlyContinue)) { throw 'FTP Uploader is already installed. Use the installer to upgrade the service. Data is preserved.' }
 New-Item -ItemType Directory -Path $dataPath -Force | Out-Null
 $serviceAccount = if ($ServiceCredential) { $ServiceCredential.UserName } else { 'NT AUTHORITY\LocalService' }
 $accountSid = (New-Object Security.Principal.NTAccount($serviceAccount)).Translate([Security.Principal.SecurityIdentifier])
@@ -24,18 +28,18 @@ foreach ($sid in @([Security.Principal.SecurityIdentifier]'S-1-5-18', [Security.
     $acl.AddAccessRule($rule)
 }
 Set-Acl -LiteralPath $dataPath -AclObject $acl
-if (![Diagnostics.EventLog]::SourceExists('FolderRelay')) { New-EventLog -LogName Application -Source FolderRelay }
+if (![Diagnostics.EventLog]::SourceExists('FTP Uploader')) { New-EventLog -LogName Application -Source 'FTP Uploader' }
 $parameters = @{
-    Name = 'FolderRelay'; DisplayName = 'FolderRelay file transfers'; StartupType = 'Automatic'
+    Name = 'ftp-uploader'; DisplayName = 'FTP Uploader file transfers'; StartupType = 'Automatic'
     BinaryPathName = ('"{0}" --service --data "{1}"' -f $executablePath, $dataPath)
     Description = 'Monitors local and remote folders for FTP, FTPS and SFTP transfers.'
 }
 if ($ServiceCredential) { $parameters.Credential = $ServiceCredential }
 else { $parameters.Credential = New-Object PSCredential('NT AUTHORITY\LocalService', (New-Object Security.SecureString)) }
 New-Service @parameters | Out-Null
-& sc.exe failure FolderRelay reset= 86400 actions= restart/60000/restart/120000/restart/300000
+& sc.exe failure ftp-uploader reset= 86400 actions= restart/60000/restart/120000/restart/300000
 if ($LASTEXITCODE -ne 0) { throw 'Service installed, but recovery settings could not be configured.' }
-& sc.exe failureflag FolderRelay 1
+& sc.exe failureflag ftp-uploader 1
 if ($LASTEXITCODE -ne 0) { throw 'Service installed, but failure handling could not be configured.' }
 Write-Output "Service installed, not started. Account: $serviceAccount"
 Write-Output "Grant this account read/modify rights to its local folders and UNC shares as needed, plus read/execute rights to $applicationPath. Configure the data directory in the GUI, then start the service."

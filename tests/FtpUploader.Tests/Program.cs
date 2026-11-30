@@ -1,4 +1,4 @@
-using FolderRelay;
+using FtpUploader;
 using System.IO;
 using System.Security.Cryptography;
 
@@ -10,7 +10,7 @@ else
 sealed class Tests
 {
     int passed;
-    readonly string root = Path.Combine(Path.GetTempPath(), "FolderRelay-tests-" + Guid.NewGuid().ToString("N"));
+    readonly string root = Path.Combine(Path.GetTempPath(), "FtpUploader-tests-" + Guid.NewGuid().ToString("N"));
     public async Task Run()
     {
         Directory.CreateDirectory(root);
@@ -134,7 +134,7 @@ sealed class Tests
         {
             var p = new Profile { Include = "*.csv;*.xml", Exclude = "secret*" };
             True(p.Matches("sub/a.CSV")); True(!p.Matches("secret.csv")); True(!p.Matches("a.txt"));
-            p.Include = "*"; p.Readiness = Readiness.Flag; True(!p.Matches("a.ready")); True(!p.Matches("a.folderrelay-part"));
+            p.Include = "*"; p.Readiness = Readiness.Flag; True(!p.Matches("a.ready")); True(!p.Matches("a.ftp-uploader-part"));
         });
         Test("remote traversal and alternate data streams rejected", () =>
         {
@@ -308,6 +308,22 @@ sealed class Tests
             Equal("", ActivityLogEntry.Parse("{\"message\":\"startup\"}").Profile);
             True(ActivityLogEntry.Parse("{\"time\":\"not a date\",\"message\":\"startup\"}").Time == null);
             foreach (var bad in new[] { "{incomplete", "[]", "null" }) Equal("Warning", ActivityLogEntry.Parse(bad).Level);
+        });
+        Test("corrected product name preserves existing configuration directory", () =>
+        {
+            var common = Path.Combine(root, "identity-config");
+            Equal(Path.Combine(common, "ftp-uploader"), ProductIdentity.DataDirectoryFor(common));
+            var old = Path.Combine(common, "FolderRelay"); Directory.CreateDirectory(old);
+            File.WriteAllText(Path.Combine(old, "configuration.json"), "{}");
+            Equal(old, ProductIdentity.DataDirectoryFor(common));
+            Equal("FTP Uploader", ProductIdentity.DisplayName);
+            Equal("ftp-uploader", ProductIdentity.ServiceName);
+        });
+        Test("corrected product name preserves history without an existing config file", () =>
+        {
+            var common = Path.Combine(root, "identity-history"); var old = Path.Combine(common, "FolderRelay"); Directory.CreateDirectory(old);
+            File.WriteAllText(Path.Combine(old, "state.db"), "history"); Equal(old, ProductIdentity.DataDirectoryFor(common));
+            var p = new Profile(); True(!p.Matches("old.folderrelay-part")); True(!p.Matches("new.ftp-uploader-part"));
         });
         Test("binary 101 MB transfer", () =>
         {

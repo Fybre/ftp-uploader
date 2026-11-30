@@ -7,7 +7,7 @@ using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 
-namespace FolderRelay;
+namespace FtpUploader;
 
 public enum TransferProtocol { Sftp, Ftp, FtpsExplicit, FtpsImplicit }
 public enum Direction { Upload, Download }
@@ -62,7 +62,8 @@ public sealed class Profile
         var name = Path.GetFileName(relative.Replace('/', Path.DirectorySeparatorChar));
         bool Match(string patterns) => patterns.Split(';', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries)
             .Any(pattern => FileSystemName.MatchesSimpleExpression(pattern, name, true));
-        return !name.EndsWith(".folderrelay-part", StringComparison.OrdinalIgnoreCase)
+        return !name.EndsWith(".ftp-uploader-part", StringComparison.OrdinalIgnoreCase)
+            && !name.EndsWith(".folderrelay-part", StringComparison.OrdinalIgnoreCase)
             && !(Readiness == Readiness.Flag && name.EndsWith(FlagSuffix, StringComparison.OrdinalIgnoreCase))
             && Match(Include) && !Match(Exclude);
     }

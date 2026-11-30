@@ -2,7 +2,7 @@ using System.IO;
 using System.Security.Cryptography;
 using System.Text;
 
-namespace FolderRelay;
+namespace FtpUploader;
 
 public sealed class TransferEngine(ConfigStore store, ActivityLog log, Func<Connection, IRemote>? remoteFactory = null)
 {
@@ -150,7 +150,7 @@ public sealed class TransferEngine(ConfigStore store, ActivityLog log, Func<Conn
 
     public void Process(Profile p, Job job, IRemote remote, StateStore state, CancellationToken token)
     {
-        var staging = Path.Combine(store.DirectoryPath, "staging", job.Id + ".folderrelay-part");
+        var staging = Path.Combine(store.DirectoryPath, "staging", job.Id + ".ftp-uploader-part");
         Directory.CreateDirectory(Path.GetDirectoryName(staging)!);
         var download = p.Direction == Direction.Download;
         bool Exists(string path) => download ? File.Exists(path) : remote.Exists(path);
@@ -224,7 +224,7 @@ public sealed class TransferEngine(ConfigStore store, ActivityLog log, Func<Conn
             if (download)
             {
                 Directory.CreateDirectory(Path.GetDirectoryName(destination)!);
-                var temporary = destination + "." + job.Id + ".folderrelay-part";
+                var temporary = destination + "." + job.Id + ".ftp-uploader-part";
                 File.Copy(staging, temporary, true);
                 if (Paths.Hash(temporary) != hashValue) throw new IOException("Local verification failed.");
                 File.Move(temporary, destination, p.Collision == Collision.Overwrite);
@@ -232,7 +232,7 @@ public sealed class TransferEngine(ConfigStore store, ActivityLog log, Func<Conn
             else
             {
                 remote.EnsureDirectory(destination[..destination.LastIndexOf('/')]);
-                var temporary = destination + "." + job.Id + ".folderrelay-part";
+                var temporary = destination + "." + job.Id + ".ftp-uploader-part";
                 remote.Upload(staging, temporary);
                 if (remote.Stat(temporary).Length != new FileInfo(staging).Length) throw new IOException("Uploaded size mismatch.");
                 var remoteHash = remote.Hash(temporary);
@@ -295,7 +295,7 @@ public sealed class TransferEngine(ConfigStore store, ActivityLog log, Func<Conn
                     else
                     {
                         // Copy first so archiving works across volumes and network shares.
-                        var temporary = archive + ".folderrelay-part";
+                        var temporary = archive + ".ftp-uploader-part";
                         File.Copy(job.Source, temporary, true);
                         if (Paths.Hash(temporary) != job.Hash) throw new IOException("Archive verification failed.");
                         File.Move(temporary, archive); File.Delete(job.Source);

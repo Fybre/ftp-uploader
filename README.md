@@ -1,4 +1,4 @@
-# FolderRelay
+# FTP Uploader
 
 A Windows desktop application and service for continuous FTP, explicit/implicit FTPS, and SFTP transfers. Built with .NET 10 LTS, WPF, WinSCP, and SQLite.
 
@@ -6,9 +6,9 @@ A Windows desktop application and service for continuous FTP, explicit/implicit 
 
 ### Installer
 
-Run `FolderRelay-Setup-1.0.0-win-arm64.exe` on Windows ARM64 or the `win-x64` installer on Windows x64. Setup installs the application and bundled runtime, adds a Start-menu shortcut, and optionally creates a desktop shortcut. Select **Install FolderRelay as a Windows service** when background operation without signing in is needed. Leave it unchecked for standalone use. Rerun Setup later to add or remove service registration; an existing service is selected by default.
+Run `ftp-uploader-Setup-1.0.1-win-arm64.exe` on Windows ARM64 or the `win-x64` installer on Windows x64. Setup installs the application and bundled runtime, adds a Start-menu shortcut, and optionally creates a desktop shortcut. Select **Install FTP Uploader as a Windows service** when background operation without signing in is needed. Leave it unchecked for standalone use. Rerun Setup later to add or remove service registration; an existing service is selected by default.
 
-The installed shortcut opens the configuration manager with administrator privileges when needed and uses `%ProgramData%\FolderRelay`, preserving the configuration and history used by the portable test build on this machine. Setup does not import profiles from other custom data directories. A newly registered service uses LocalService and is left stopped: configure an enabled profile, then choose **Start service**. For network shares, configure a suitable dedicated account using Windows Services or the supplied service-installation script and grant it share and NTFS access.
+The installed shortcut opens the configuration manager with administrator privileges when needed and uses `%ProgramData%\ftp-uploader`, preserving the configuration and history used by the portable test build on this machine. Setup does not import profiles from other custom data directories. A newly registered service uses LocalService and is left stopped: configure an enabled profile, then choose **Start service**. For network shares, configure a suitable dedicated account using Windows Services or the supplied service-installation script and grant it share and NTFS access.
 
 Updates stop the existing service before replacing files, preserve its account, and restart it if it was previously running and remains selected. Close standalone sessions before upgrading. Setup rejects a service belonging to a different application directory or using an unexpected data directory. Uninstall unregisters the service and removes installed program files; configuration, transfer history, logs, archives, and transferred files are retained.
 
@@ -18,13 +18,15 @@ Use the self-contained published folder for your Windows architecture. Keep all 
 
 ```powershell
 # Normal standalone use: choose a private, writable data directory.
-.\FolderRelay.exe --data "$env:LOCALAPPDATA\FolderRelay"
+.\ftp-uploader.exe --data "$env:LOCALAPPDATA\ftp-uploader"
 
 # Optional headless standalone process (stop with process/service controls).
-.\FolderRelay.exe --run --data "$env:LOCALAPPDATA\FolderRelay"
+.\ftp-uploader.exe --run --data "$env:LOCALAPPDATA\ftp-uploader"
 ```
 
-With no `--data`, the default is `%ProgramData%\FolderRelay`. Use this default when configuring the Windows service. Once service directory permissions have been set, run the configuration GUI elevated. Use a separate `--data` folder for standalone evaluation.
+With no `--data`, new installations use `%ProgramData%\ftp-uploader`. If the original `%ProgramData%\FolderRelay` directory contains configuration or history, the app and installer continue using it in place. This preserves existing profiles, encrypted passwords, and transfer records without moving or deleting them. Explicit `--data` paths are always honored. Use a separate `--data` folder for standalone evaluation.
+
+The application display name is **FTP Uploader**, its executable is `ftp-uploader.exe`, and new services use the identifier `ftp-uploader`. Existing services with the original identifier `FolderRelay` are recognized for compatibility and receive the display name **FTP Uploader file transfers**. Upgrading rebinds an existing service to the renamed executable while retaining its account and permissions. The installer identity is unchanged so Windows recognizes the update.
 
 1. Open **Server connections**, add a connection, and enter protocol, host, port, username, and password. Blank password retains an existing saved password.
 2. For SFTP, click **Test connection** to retrieve the server's SHA-256 SSH host-key fingerprint. Review the prompt and choose **Yes** to accept or **No** to cancel. A changed key displays both the previous and presented fingerprints with a warning. Verify the fingerprint with the server administrator, then **Save configuration** to remember acceptance. Starting from the GUI and testing folder access also perform this check. The unattended engine only uses saved keys and never accepts a new or changed key automatically. FTPS validates certificates normally; optionally pin a verified certificate fingerprint for private certificates.
@@ -38,13 +40,13 @@ Connections can be shared by several profiles. Enabled profiles must use separat
 Publish first and place the entire published directory in a permanent location accessible to the service account. Run these commands in an elevated PowerShell:
 
 ```powershell
-.\scripts\Install-Service.ps1 -ApplicationDirectory 'C:\Apps\FolderRelay'
+.\scripts\Install-Service.ps1 -ApplicationDirectory 'C:\Apps\FTP Uploader'
 # Configure before starting:
-& 'C:\Apps\FolderRelay\FolderRelay.exe' --data 'C:\ProgramData\FolderRelay'
-Start-Service FolderRelay
+& 'C:\Apps\FTP Uploader\ftp-uploader.exe' --manage
+Start-Service ftp-uploader
 
 # Optional dedicated account for UNC shares:
-# .\scripts\Install-Service.ps1 -ApplicationDirectory 'C:\Apps\FolderRelay' -ServiceCredential (Get-Credential)
+# .\scripts\Install-Service.ps1 -ApplicationDirectory 'C:\Apps\FTP Uploader' -ServiceCredential (Get-Credential)
 
 # Remove the service without deleting application data:
 .\scripts\Uninstall-Service.ps1
@@ -94,9 +96,9 @@ Start the engine again to rediscover matching, ready files still in the source f
 Requires Windows and the .NET 10 SDK. `global.json` allows current .NET 10 SDK feature bands.
 
 ```powershell
-dotnet restore FolderRelay.sln
-dotnet build FolderRelay.sln -c Release --no-restore
-dotnet run --project tests/FolderRelay.Tests -c Release --no-restore
+dotnet restore ftp-uploader.sln
+dotnet build ftp-uploader.sln -c Release --no-restore
+dotnet run --project tests/FtpUploader.Tests -c Release --no-restore
 .\scripts\Publish.ps1 -Runtime win-x64
 .\scripts\Publish.ps1 -Runtime win-arm64
 # Install Inno Setup 6.3+ or pass -Compiler with the ISCC.exe path:
@@ -117,7 +119,7 @@ python -m pip install -r tests/protocol-requirements.txt
 # First terminal (temporary test data only):
 python tests/protocol_servers.py artifacts/protocol-tests
 # Second terminal:
-dotnet run --project tests/FolderRelay.Tests -- --protocols artifacts/protocol-tests
+dotnet run --project tests/FtpUploader.Tests -- --protocols artifacts/protocol-tests
 # Stop the temporary servers:
 Set-Content artifacts/protocol-tests/stop stop
 ```

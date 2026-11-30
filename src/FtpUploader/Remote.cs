@@ -1,7 +1,7 @@
 using System.IO;
 using WinSCP;
 
-namespace FolderRelay;
+namespace FtpUploader;
 
 public sealed record RemoteEntry(string Path, long Length, DateTime Modified)
 {
