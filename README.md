@@ -4,6 +4,47 @@ A Windows desktop application and service for continuous FTP, explicit/implicit 
 
 Open **User guide** in the application, choose **User guide (F1)**, or press **F1** for offline setup instructions and troubleshooting. Search the guide or choose one of its topics. The application, taskbar, shortcuts and installer use the bundled folder-and-transfer-arrow icon.
 
+[Download the Windows installer](https://github.com/Fybre/ftp-uploader/releases/latest)
+
+## Screenshots
+
+These screenshots show the application with demonstration profiles and simulated transfer/log records. Server addresses use reserved example domains; no real credentials or customer files are shown.
+
+### Location profiles
+
+Configure upload and download profiles, local and remote folders, filters, and file-handling policies.
+
+![FTP Uploader location profiles with a demonstration invoice upload](docs/screenshots/profiles.jpg)
+
+<details>
+<summary>More screenshots: connections, transfer history, activity log, and user guide</summary>
+
+### Server connections
+
+Reuse server connections across profiles, with FTP, FTPS, and SFTP support.
+
+![FTP Uploader SFTP connection settings using an example server](docs/screenshots/connections.jpg)
+
+### Transfer history
+
+Review transfer outcomes and search records by profile, source, destination, status, or error.
+
+![FTP Uploader transfer history with simulated upload and download records](docs/screenshots/transfer-history.jpg)
+
+### Activity log
+
+Follow queued files, completed transfers, archive operations, duplicate detection, and retry messages in a structured grid.
+
+![FTP Uploader activity log showing simulated file processing](docs/screenshots/activity-log.jpg)
+
+### Built-in user guide
+
+Press F1 for searchable, offline setup instructions and troubleshooting.
+
+![FTP Uploader built-in user guide with quick-start instructions](docs/screenshots/user-guide.jpg)
+
+</details>
+
 ## Run
 
 ### Installer
