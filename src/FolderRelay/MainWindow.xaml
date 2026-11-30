@@ -1,0 +1,80 @@
+<Window x:Class="FolderRelay.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="FolderRelay — File transfer manager" Width="1180" Height="820" MinWidth="940" MinHeight="640"
+        Background="#F3F5F8" FontFamily="Segoe UI" FontSize="13">
+    <Window.Resources>
+        <Style TargetType="Button"><Setter Property="Padding" Value="12,7"/><Setter Property="Margin" Value="0,0,8,0"/></Style>
+        <Style TargetType="TextBox"><Setter Property="Padding" Value="7,5"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+        <Style TargetType="ComboBox"><Setter Property="Padding" Value="7,5"/></Style>
+    </Window.Resources>
+    <DockPanel Margin="22">
+        <StackPanel DockPanel.Dock="Top">
+            <TextBlock Text="FolderRelay" FontSize="28" FontWeight="SemiBold" Foreground="#152B49"/>
+            <TextBlock Text="Continuous FTP, FTPS and SFTP transfers" Foreground="#57677B" Margin="0,2,0,16"/>
+            <WrapPanel Margin="0,0,0,10">
+                <Button Content="Save configuration" Click="SaveClick"/><Button Content="Reload" Click="ReloadClick"/>
+                <Button x:Name="RunStandaloneButton" Content="Run standalone" Click="StartClick"/><Button x:Name="StopStandaloneButton" Content="Stop standalone" Click="StopClick"/>
+                <Button x:Name="StartServiceButton" Content="Start service" Click="StartServiceClick"/><Button x:Name="StopServiceButton" Content="Stop service" Click="StopServiceClick"/>
+            </WrapPanel>
+            <TextBlock x:Name="StatusText" Text="Stopped" Foreground="#17624E" TextWrapping="Wrap" Margin="0,0,0,12"/>
+        </StackPanel>
+        <TextBlock x:Name="DataPathText" DockPanel.Dock="Bottom" Foreground="#57677B" Margin="0,12,0,0" TextWrapping="Wrap"/>
+        <TabControl Background="White" BorderBrush="#DCE2EB">
+            <TabItem Header="Location profiles">
+                <Grid Margin="14">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12"><Button Content="Add" Click="AddProfileClick"/><Button Content="Remove" Click="RemoveProfileClick"/></WrapPanel>
+                        <ListBox x:Name="ProfileList" SelectionChanged="ProfileSelectionChanged"/>
+                    </DockPanel>
+                    <DockPanel Grid.Column="2">
+                        <WrapPanel DockPanel.Dock="Bottom" Margin="0,12,0,0"><Button Content="Test folder access" Click="TestFoldersClick"/><Button Content="Retry pending" Click="RetryClick"/><Button Content="Abandon pending…" Click="AbandonClick"/><Button x:Name="ClearProfileRecordsButton" Content="Clear upload records…" Click="ClearProfileRecordsClick" IsEnabled="False"/></WrapPanel>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ProfileForm"/></ScrollViewer>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Server connections">
+                <Grid Margin="14">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="240"/><ColumnDefinition Width="18"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                    <DockPanel>
+                        <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12"><Button Content="Add" Click="AddConnectionClick"/><Button Content="Remove" Click="RemoveConnectionClick"/></WrapPanel>
+                        <ListBox x:Name="ConnectionList" SelectionChanged="ConnectionSelectionChanged"/>
+                    </DockPanel>
+                    <DockPanel Grid.Column="2">
+                        <Button DockPanel.Dock="Bottom" Content="Test connection" HorizontalAlignment="Left" Margin="0,12,0,0" Click="TestConnectionClick"/>
+                        <ScrollViewer VerticalScrollBarVisibility="Auto"><StackPanel x:Name="ConnectionForm"/></ScrollViewer>
+                    </DockPanel>
+                </Grid>
+            </TabItem>
+            <TabItem Header="Transfer history">
+                <DockPanel Margin="14">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12"><Button Content="Refresh" Click="RefreshHistoryClick"/><TextBox x:Name="HistorySearch" Width="260" ToolTip="Search source, destination, status or error" TextChanged="HistorySearchChanged"/></WrapPanel>
+                    <DataGrid x:Name="HistoryGrid" IsReadOnly="True" AutoGenerateColumns="True" CanUserAddRows="False" HeadersVisibility="Column"/>
+                </DockPanel>
+            </TabItem>
+            <TabItem Header="Activity log">
+                <DockPanel Margin="14">
+                    <WrapPanel DockPanel.Dock="Top" Margin="0,0,0,12"><Button Content="Refresh logs" Click="RefreshLogsClick"/><Button Content="Open log folder" Click="OpenLogsClick"/></WrapPanel>
+                    <DataGrid x:Name="ActivityGrid" IsReadOnly="True" AutoGenerateColumns="False" CanUserAddRows="False"
+                              HeadersVisibility="Column" EnableRowVirtualization="True" GridLinesVisibility="Horizontal"
+                              SelectionMode="Extended" SelectionUnit="CellOrRowHeader">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Time" Binding="{Binding Time, StringFormat=yyyy-MM-dd HH:mm:ss zzz}" Width="205"/>
+                            <DataGridTextColumn Header="Level" Binding="{Binding Level}" Width="95"/>
+                            <DataGridTextColumn Header="Profile" Binding="{Binding Profile}" Width="150"/>
+                            <DataGridTextColumn Header="Message" Binding="{Binding Message}" Width="*" MinWidth="200">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="TextWrapping" Value="Wrap"/>
+                                        <Setter Property="Padding" Value="4"/>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </DockPanel>
+            </TabItem>
+        </TabControl>
+    </DockPanel>
+</Window>
