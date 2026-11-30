@@ -2,7 +2,7 @@
   #define Runtime "win-arm64"
 #endif
 #ifndef AppVersion
-  #define AppVersion "1.0.1"
+  #define AppVersion "1.0.2"
 #endif
 #ifndef PublishDir
   #define PublishDir "..\artifacts\publish\" + Runtime
@@ -12,6 +12,7 @@
 AppId={{76D2CF11-20E3-4732-B6B7-D3E27D2EE4DB}
 AppName=FTP Uploader
 AppVersion={#AppVersion}
+SetupIconFile=..\src\FtpUploader\Assets\app-icon.ico
 AppPublisher=ftp-uploader
 DefaultDirName={autopf}\FTP Uploader
 DefaultGroupName=FTP Uploader

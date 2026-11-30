@@ -1,8 +1,11 @@
 <Window x:Class="FtpUploader.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:FtpUploader"
         Title="FTP Uploader — File transfer manager" Width="1180" Height="820" MinWidth="940" MinHeight="640"
-        Background="#F3F5F8" FontFamily="Segoe UI" FontSize="13">
+        Background="#F3F5F8" FontFamily="Segoe UI" FontSize="13" Icon="Assets/app-icon.ico">
+    <Window.CommandBindings><CommandBinding Command="Help" Executed="ShowUserGuide"/></Window.CommandBindings>
+    <Window.InputBindings><KeyBinding Key="F1" Command="Help"/></Window.InputBindings>
     <Window.Resources>
         <Style TargetType="Button"><Setter Property="Padding" Value="12,7"/><Setter Property="Margin" Value="0,0,8,0"/></Style>
         <Style TargetType="TextBox"><Setter Property="Padding" Value="7,5"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
@@ -10,12 +13,18 @@
     </Window.Resources>
     <DockPanel Margin="22">
         <StackPanel DockPanel.Dock="Top">
-            <TextBlock Text="FTP Uploader" FontSize="28" FontWeight="SemiBold" Foreground="#152B49"/>
-            <TextBlock Text="Continuous FTP, FTPS and SFTP transfers" Foreground="#57677B" Margin="0,2,0,16"/>
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <Image Source="{StaticResource AppIcon}" Width="48" Height="48" Margin="0,0,12,0"/>
+                <StackPanel>
+                    <TextBlock Text="FTP Uploader" FontSize="28" FontWeight="SemiBold" Foreground="#152B49"/>
+                    <TextBlock Text="Continuous FTP, FTPS and SFTP transfers" Foreground="#57677B" Margin="0,2,0,0"/>
+                </StackPanel>
+            </StackPanel>
             <WrapPanel Margin="0,0,0,10">
                 <Button Content="Save configuration" Click="SaveClick"/><Button Content="Reload" Click="ReloadClick"/>
                 <Button x:Name="RunStandaloneButton" Content="Run standalone" Click="StartClick"/><Button x:Name="StopStandaloneButton" Content="Stop standalone" Click="StopClick"/>
                 <Button x:Name="StartServiceButton" Content="Start service" Click="StartServiceClick"/><Button x:Name="StopServiceButton" Content="Stop service" Click="StopServiceClick"/>
+                <Button Content="User guide (F1)" Command="Help"/>
             </WrapPanel>
             <TextBlock x:Name="StatusText" Text="Stopped" Foreground="#17624E" TextWrapping="Wrap" Margin="0,0,0,12"/>
         </StackPanel>
@@ -75,6 +84,7 @@
                     </DataGrid>
                 </DockPanel>
             </TabItem>
+            <TabItem x:Name="UserGuideTab" Header="User guide"><local:UserGuide/></TabItem>
         </TabControl>
     </DockPanel>
 </Window>

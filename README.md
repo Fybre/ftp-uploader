@@ -2,11 +2,13 @@
 
 A Windows desktop application and service for continuous FTP, explicit/implicit FTPS, and SFTP transfers. Built with .NET 10 LTS, WPF, WinSCP, and SQLite.
 
+Open **User guide** in the application, choose **User guide (F1)**, or press **F1** for offline setup instructions and troubleshooting. Search the guide or choose one of its topics. The application, taskbar, shortcuts and installer use the bundled folder-and-transfer-arrow icon.
+
 ## Run
 
 ### Installer
 
-Run `ftp-uploader-Setup-1.0.1-win-arm64.exe` on Windows ARM64 or the `win-x64` installer on Windows x64. Setup installs the application and bundled runtime, adds a Start-menu shortcut, and optionally creates a desktop shortcut. Select **Install FTP Uploader as a Windows service** when background operation without signing in is needed. Leave it unchecked for standalone use. Rerun Setup later to add or remove service registration; an existing service is selected by default.
+Run `ftp-uploader-Setup-1.0.2-win-arm64.exe` on Windows ARM64 or the `win-x64` installer on Windows x64. Setup installs the application and bundled runtime, adds a Start-menu shortcut, and optionally creates a desktop shortcut. Select **Install FTP Uploader as a Windows service** when background operation without signing in is needed. Leave it unchecked for standalone use. Rerun Setup later to add or remove service registration; an existing service is selected by default.
 
 The installed shortcut opens the configuration manager with administrator privileges when needed and uses `%ProgramData%\ftp-uploader`, preserving the configuration and history used by the portable test build on this machine. Setup does not import profiles from other custom data directories. A newly registered service uses LocalService and is left stopped: configure an enabled profile, then choose **Start service**. For network shares, configure a suitable dedicated account using Windows Services or the supplied service-installation script and grant it share and NTFS access.
 
@@ -109,6 +111,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass -File tests\Test-InstallerHelp
 ```
 
 For this workspace, a local SDK is available at `.\.dotnet\dotnet.exe`; pass `-Dotnet .\.dotnet\dotnet.exe` to Publish.ps1 if the system SDK is older. Set `DOTNET_CLI_HOME` and `NUGET_PACKAGES` to writable directories when building in a sandbox.
+
+The editable icon master is `src/FtpUploader/Assets/AppIcon.xaml`. To regenerate its PNG preview and nine-size Windows ICO, run `powershell.exe -NoProfile -STA -ExecutionPolicy Bypass -File scripts/Build-AppIcon.ps1`. This uses built-in Windows WPF rendering and has no external graphics dependencies. The generated assets are committed, so normal application builds do not need to regenerate them.
 
 The executable test harness verifies transfer policies, binary 101 MB payloads, cleanup recovery, crash reconciliation, source protection, deduplication, filtering, path validation, password protection, configuration locking, and continuous discovery. It exits nonzero on failure.
 

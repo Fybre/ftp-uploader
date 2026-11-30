@@ -1,0 +1,31 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Editable vector master. Build-AppIcon.ps1 exports the PNG and Windows ICO. -->
+    <DrawingImage x:Key="AppIcon">
+        <DrawingImage.Drawing>
+            <DrawingGroup>
+                <GeometryDrawing Brush="Transparent" Geometry="M0,0 H256 V256 H0 Z"/>
+                <GeometryDrawing>
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                            <GradientStop Color="#254D70" Offset="0"/>
+                            <GradientStop Color="#10243C" Offset="1"/>
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                    <GeometryDrawing.Geometry><RectangleGeometry Rect="8,8,240,240" RadiusX="48" RadiusY="48"/></GeometryDrawing.Geometry>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#83ACC8" Geometry="M42,94 Q42,80 56,80 H98 Q104,80 110,86 L122,98 H198 Q214,98 214,114 V192 Q214,208 198,208 H58 Q42,208 42,192 Z"/>
+                <GeometryDrawing Geometry="M42,122 Q42,108 56,108 H200 Q214,108 214,122 V194 Q214,210 198,210 H58 Q42,210 42,194 Z">
+                    <GeometryDrawing.Brush>
+                        <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                            <GradientStop Color="#F8FCFF" Offset="0"/>
+                            <GradientStop Color="#CCE3F1" Offset="1"/>
+                        </LinearGradientBrush>
+                    </GeometryDrawing.Brush>
+                </GeometryDrawing>
+                <GeometryDrawing Brush="#12C4BD" Geometry="M166,44 L196,76 H178 V152 Q178,162 168,162 H164 Q154,162 154,152 V76 H136 Z"/>
+                <GeometryDrawing Brush="#23496B" Geometry="M88,130 Q88,122 96,122 H100 Q108,122 108,130 V164 H122 L98,190 L74,164 H88 Z"/>
+            </DrawingGroup>
+        </DrawingImage.Drawing>
+    </DrawingImage>
+</ResourceDictionary>

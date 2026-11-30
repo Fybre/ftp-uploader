@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Data;
 using System.Diagnostics;
 using System.IO;
+using System.Windows.Input;
 using System.ServiceProcess;
 using System.Windows;
 using System.Windows.Controls;
@@ -13,6 +14,7 @@ namespace FtpUploader;
 
 public partial class MainWindow : Window
 {
+    void ShowUserGuide(object sender, ExecutedRoutedEventArgs e) { UserGuideTab.IsSelected = true; e.Handled = true; }
     readonly ConfigStore store;
     readonly ActivityLog log;
     Configuration config = new();

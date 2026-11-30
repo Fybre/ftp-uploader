@@ -1,0 +1,18 @@
+<UserControl x:Class="FtpUploader.UserGuide"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <Grid Margin="14">
+        <Grid.ColumnDefinitions><ColumnDefinition Width="225"/><ColumnDefinition Width="16"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+        <DockPanel>
+            <StackPanel DockPanel.Dock="Top" Margin="0,0,0,10">
+                <TextBlock Text="User guide" FontSize="21" FontWeight="SemiBold" Foreground="#152B49" Margin="0,0,0,8"/>
+                <TextBox x:Name="SearchBox" TextChanged="SearchChanged" ToolTip="Search guide topics" AutomationProperties.Name="Search user guide"/>
+                <TextBlock Text="Search a topic or choose below." Foreground="#57677B" FontSize="12" Margin="0,4,0,0"/>
+            </StackPanel>
+            <ListBox x:Name="TopicsList" DisplayMemberPath="Title" SelectionChanged="TopicSelected" BorderBrush="#DCE2EB">
+                <ListBox.ItemContainerStyle><Style TargetType="ListBoxItem"><Setter Property="Padding" Value="8,10"/></Style></ListBox.ItemContainerStyle>
+            </ListBox>
+        </DockPanel>
+        <FlowDocumentScrollViewer x:Name="Reader" Grid.Column="2" IsToolBarVisible="False" VerticalScrollBarVisibility="Auto" Background="White"/>
+    </Grid>
+</UserControl>

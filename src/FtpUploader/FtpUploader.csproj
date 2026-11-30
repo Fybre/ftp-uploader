@@ -10,10 +10,13 @@
     <RootNamespace>FtpUploader</RootNamespace>
     <Product>FTP Uploader</Product>
     <Title>FTP Uploader</Title>
-    <Version>1.0.1</Version>
+    <Version>1.0.2</Version>
+    <ApplicationIcon>Assets\app-icon.ico</ApplicationIcon>
   </PropertyGroup>
 
   <ItemGroup>
+    <Resource Include="Assets\app-icon.ico" />
+    <Resource Include="Assets\app-icon.png" />
     <PackageReference Include="WinSCP" Version="6.7.1" />
     <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Hosting.WindowsServices" Version="10.0.15" />
